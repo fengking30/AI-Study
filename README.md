@@ -25,7 +25,11 @@ AI-Study/
 ├─ tests/              40 条用例：schema / 判题 / 生成 / 接口
 ├─ scripts/demo_cli.py 不开前端也能出题+判题
 ├─ scripts/mock_llm_server.py  假模型，无 Key 联调
-└─ docs/part3-design.md  第 3 部分设计说明（可直接用于答辩）
+├─ scripts/eval_generation.py  批量评测：成功率 / 延迟 / 失败原因
+├─ scripts/make_part3_slides.py  生成 3 页答辩 PPT
+├─ docs/part3-design.md  第 3 部分设计说明（可直接用于答辩）
+├─ docs/part3-3页.pptx   答辩用 3 页（出题 / 判题 / 数据）
+└─ docs/eval-mock.md     评测报告样例（mock 数据）
 ```
 
 ## 快速开始
@@ -65,6 +69,21 @@ pytest -q
 
 - 不需要 API Key，也不需要联网：模型调用全部用 monkeypatch 假造。
 - 没有 gcc 时，编程题相关的用例会自动 skip（会显示 skip 原因）。
+
+## 评测（换模型 / 改提示词后必做）
+
+```bash
+# 接真模型
+python scripts/eval_generation.py --n 30 --out docs/eval-real.md
+
+# 或者先指向假模型，验证脚本本身
+python scripts/mock_llm_server.py --port 8130
+set LLM_BASE_URL=http://127.0.0.1:8130/v1 & set LLM_API_KEY=mock
+python scripts/eval_generation.py --n 20 --types single_choice,code
+```
+
+输出一份 Markdown 报告：总成功率、首轮通过率、平均尝试次数、P95 延迟、失败原因 Top5 与逐条明细。
+样例见 `docs/eval-mock.md`（mock 数据，接真模型后重跑替换）。
 
 ## 试试看
 
